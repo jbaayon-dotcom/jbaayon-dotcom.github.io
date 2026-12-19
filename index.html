@@ -3,27 +3,464 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JB Ayon</title>
+  <meta name="theme-color" content="#09090b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c7ff3d'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='38' font-weight='700' fill='%23111111'%3EV%3C/text%3E%3C/svg%3E">
+  <title>Vireo — Free AI Video Studio</title>
   <style>
+    :root {
+      --bg: #09090b;
+      --panel: rgba(24, 24, 27, 0.82);
+      --panel-strong: #18181b;
+      --line: rgba(255, 255, 255, 0.09);
+      --muted: #a1a1aa;
+      --text: #fafafa;
+      --lime: #c7ff3d;
+      --violet: #9d7cff;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0d1117;
-      color: #f0f6fc;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      text-align: center;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 78% 12%, rgba(157, 124, 255, 0.12), transparent 24rem),
+        radial-gradient(circle at 12% 76%, rgba(199, 255, 61, 0.07), transparent 22rem),
+        var(--bg);
     }
-    h1 { font-size: 3rem; margin-bottom: 0.5rem; }
-    p { color: #8b949e; font-size: 1.2rem; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.17;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    nav {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #101010;
+      background: var(--lime);
+      transform: rotate(-4deg);
+      box-shadow: 0 0 24px rgba(199, 255, 61, 0.14);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-action {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      gap: 38px;
+      align-items: center;
+      min-height: calc(100vh - 76px);
+      padding: 54px 0 64px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      color: #d4d4d8;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+    }
+
+    h1 {
+      max-width: 620px;
+      margin: 0;
+      font-size: clamp(52px, 7vw, 88px);
+      line-height: 0.92;
+      letter-spacing: -0.07em;
+    }
+
+    h1 span {
+      color: var(--lime);
+    }
+
+    .lead {
+      max-width: 510px;
+      margin: 24px 0 32px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .studio {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(9, 9, 11, 0.68);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(18px);
+    }
+
+    .prompt-box {
+      position: relative;
+      min-height: 152px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      padding: 20px 20px 48px;
+      color: var(--text);
+      background: transparent;
+      line-height: 1.55;
+    }
+
+    textarea::placeholder { color: #71717a; }
+
+    .prompt-tools {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tool-group { display: flex; gap: 7px; }
+
+    .tool {
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #d4d4d8;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 12px;
+    }
+
+    .tool.active {
+      color: var(--text);
+      border-color: rgba(199, 255, 61, 0.35);
+    }
+
+    .generate {
+      height: 34px;
+      min-width: 90px;
+      border: 0;
+      border-radius: 8px;
+      color: #111;
+      background: var(--lime);
+      font-size: 12px;
+      font-weight: 800;
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .generate:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(199, 255, 61, 0.16);
+    }
+
+    .preview {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, transparent 58%, rgba(8, 8, 10, 0.86)),
+        linear-gradient(135deg, rgba(157, 124, 255, 0.36), transparent 42%),
+        linear-gradient(180deg, #6d61ae 0%, #a59ac7 48%, #343b42 49%, #17191b 100%);
+    }
+
+    .preview::before {
+      content: "";
+      position: absolute;
+      width: 58%;
+      height: 58%;
+      left: 21%;
+      bottom: -24%;
+      border-radius: 50%;
+      background: #08090a;
+      filter: blur(1px);
+      box-shadow:
+        -130px -76px 0 -108px #d6d0e7,
+        170px -92px 0 -112px #d7e5f3,
+        0 -230px 100px -70px rgba(255, 255, 255, 0.2);
+    }
+
+    .preview::after {
+      content: "";
+      position: absolute;
+      width: 46%;
+      aspect-ratio: 1.6;
+      left: 27%;
+      top: 22%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 2%, transparent 3%);
+      box-shadow: 0 0 70px rgba(210, 196, 255, 0.22);
+      transform: rotate(-8deg);
+    }
+
+    .preview-meta {
+      position: absolute;
+      z-index: 2;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .preview-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .preview-label strong {
+      display: block;
+      margin-bottom: 4px;
+      color: white;
+      font-size: 15px;
+    }
+
+    .play {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+      background: rgba(8, 8, 10, 0.65);
+      backdrop-filter: blur(8px);
+    }
+
+    .play::before {
+      content: "";
+      width: 0;
+      height: 0;
+      margin-left: 3px;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 8px solid white;
+    }
+
+    .progress {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(9, 9, 11, 0.86);
+      backdrop-filter: blur(10px);
+    }
+
+    .progress.show { display: grid; }
+
+    .progress-card { width: min(280px, 72%); text-align: center; }
+
+    .progress-track {
+      height: 4px;
+      margin-top: 14px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--lime);
+      transition: width 180ms linear;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        gap: 38px;
+        padding-top: 56px;
+      }
+
+      h1 { max-width: 700px; }
+      .lead { max-width: 650px; }
+    }
+
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 24px, 1180px); }
+      nav { height: 68px; }
+      .nav-links a:not(.nav-action) { display: none; }
+      main { padding: 38px 0 44px; }
+      h1 { font-size: clamp(44px, 16vw, 68px); }
+      .lead { margin: 20px 0 26px; font-size: 15px; }
+      .prompt-box { min-height: 170px; }
+      textarea { min-height: 168px; }
+      .tool:nth-child(2) { display: none; }
+      .preview { aspect-ratio: 4 / 3; }
+    }
   </style>
 </head>
 <body>
-  <div>
-    <h1>JB Ayon</h1>
-    <p>Welcome to my official website.</p>
+  <div class="shell">
+    <nav aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Vireo home">
+        <span class="brand-mark">V</span>
+        <span>Vireo</span>
+      </a>
+      <div class="nav-links">
+        <a href="#studio">Create</a>
+        <a href="#showcase">Showcase</a>
+        <a class="nav-action" href="#studio">Open studio</a>
+      </div>
+    </nav>
+
+    <main>
+      <section>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> AI video studio</div>
+        <h1>Turn ideas into <span>motion.</span></h1>
+        <p class="lead">Create cinematic videos from a simple text prompt. Fast, accessible, and free to try.</p>
+      </section>
+
+      <section class="studio" id="studio" aria-label="AI video studio demo">
+        <div class="prompt-box">
+          <textarea id="prompt" aria-label="Video prompt" placeholder="Describe a scene...&#10;A glass figure walking through a neon forest at dusk"></textarea>
+          <div class="prompt-tools">
+            <div class="tool-group">
+              <button class="tool active" type="button" aria-label="Selected aspect ratio">16:9</button>
+              <button class="tool" type="button" aria-label="Video duration">5 sec</button>
+              <button class="tool" type="button" aria-label="Video style">Cinematic</button>
+            </div>
+            <button class="generate" id="generate" type="button">Generate</button>
+          </div>
+        </div>
+
+        <div class="preview" id="preview">
+          <div class="progress" id="progress" role="status" aria-live="polite">
+            <div class="progress-card">
+              <span id="progressLabel">Building scene...</span>
+              <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+            </div>
+          </div>
+          <div class="preview-meta">
+            <div class="preview-label">
+              <strong>Neon Memory</strong>
+              1920 × 1080 · 5 sec
+            </div>
+            <button class="play" type="button" aria-label="Play preview"></button>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <script>
+    const generateButton = document.getElementById("generate");
+    const progress = document.getElementById("progress");
+    const progressBar = document.getElementById("progressBar");
+    const progressLabel = document.getElementById("progressLabel");
+    const prompt = document.getElementById("prompt");
+
+    generateButton.addEventListener("click", () => {
+      if (progress.classList.contains("show")) return;
+
+      progress.classList.add("show");
+      progressBar.style.width = "0";
+      generateButton.textContent = "Creating";
+
+      let progressValue = 0;
+      const stages = [
+        [25, "Building scene..."],
+        [58, "Adding motion..."],
+        [84, "Rendering frames..."],
+        [100, "Preview ready"]
+      ];
+
+      const timer = window.setInterval(() => {
+        progressValue += 4;
+        progressBar.style.width = progressValue + "%";
+
+        stages.forEach(([limit, label]) => {
+          if (progressValue >= limit && progressValue < limit + 4) {
+            progressLabel.textContent = label;
+          }
+        });
+
+        if (progressValue >= 100) {
+          window.clearInterval(timer);
+          window.setTimeout(() => {
+            progress.classList.remove("show");
+            generateButton.textContent = "Generate";
+            prompt.value = "";
+          }, 500);
+        }
+      }, 120);
+    });
+  </script>
 </body>
 </html>
